@@ -328,9 +328,13 @@ MIXING_CSS = """
   .recipe td { padding:5px 0; border-top:1px solid var(--line); vertical-align:top; }
   .recipe td.n { text-align:right; white-space:nowrap; padding-left:8px; font-variant-numeric:tabular-nums; }
   .recipe td.pc { color:var(--muted); width:3.6em; }
-  .recipe i { display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:-1px;
-              margin-right:7px; box-shadow:inset 0 0 0 1px #0003; }
-  .recipe em { display:block; color:var(--muted); font-style:normal; font-size:.75rem; margin-left:19px; }
+  .recipe .nm { display:flex; gap:10px; align-items:flex-start; }
+  .recipe i { flex:none; width:30px; height:30px; border-radius:6px; box-shadow:inset 0 0 0 1px #0003; }
+  .recipe em { display:block; color:var(--muted); font-style:normal; font-size:.75rem; }
+  .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:10px 14px 0; }
+  .tiles figure { margin:0; display:flex; flex-direction:column; gap:4px; }
+  .tiles div { aspect-ratio:1; border-radius:6px; box-shadow:inset 0 0 0 1px #0003; }
+  .tiles figcaption { font-family:system-ui,sans-serif; font-size:.7rem; line-height:1.15; color:var(--muted); }
   .recipe th { text-align:left; font-weight:600; font-size:.72rem; text-transform:uppercase;
                letter-spacing:.04em; color:var(--muted); padding:8px 0 4px; }
   .steps { margin:12px 14px 0; padding-left:20px; font-family:system-ui,sans-serif; font-size:.84rem;
@@ -417,13 +421,15 @@ def build_mixing(items):
         names, fr, rec = sol["pigments"], sol["fractions"], sol["recipe"]
         bar = "".join(f'<span style="flex:{f:.4f};background:{PIGMENTS[n]}" title="{e(n)} {f:.1%}"></span>'
                       for n, f in zip(names, fr))
+        tiles = "".join(f'<figure><div style="background:{PIGMENTS[n]}" title="{e(n)}"></div>'
+                        f'<figcaption>{e(n)}</figcaption></figure>' for n in names)
 
         def row(n, amount, f):
             sub = mixing.SUBSTITUTE.get(n, "")
             if sub:
                 sub = f"<em>{e(sub)}</em>" if sub.startswith("not in") else f"<em>today: {e(sub)}</em>"
             pct = f"{f:.1%}" if f >= 0.001 else "&lt;0.1%"
-            return (f'<tr><td><i style="background:{PIGMENTS[n]}"></i>{e(n)}{sub}</td>'
+            return (f'<tr><td><div class="nm"><i style="background:{PIGMENTS[n]}"></i><span>{e(n)}{sub}</span></div></td>'
                     f'<td class="n">{amount}</td><td class="n pc">{pct}</td></tr>')
 
         if rec["kind"] == "single":
@@ -447,6 +453,7 @@ def build_mixing(items):
             f'<span class="de">{de_label(sol["delta_e"])}</span></div>\n'
             f'    {meta_html(it)}</div>\n'
             f'    <div class="bar">{bar}</div>\n'
+            f'    <div class="tiles">{tiles}</div>\n'
             f'    <table class="recipe">{body}</table>\n'
             f'    <ol class="steps">{steps}</ol>\n'
             f'    <p class="fix">{hints}</p>\n  </article>')
