@@ -16,6 +16,8 @@ from pathlib import Path
 
 from PIL import Image
 
+import mixing
+
 ROOT = Path(__file__).resolve().parent
 
 # Default: trim 1% from each edge (photo edge artefacts, thin scan margins).
@@ -31,7 +33,7 @@ CANVAS_REGIONS = {
 # --- Pigments -----------------------------------------------------------------
 # Approximate masstone colour of each pigment (for the swatch).
 PIGMENTS = {
-    "Lead white": "#F2EFE6", "Zinc white": "#F8F8F3", "Lime white": "#F3F0E4",
+    "Lead white": "#F2EFE6", "Zinc white": "#F8F8F3", "Lime white": "#F3F0E4", "Titanium white": "#F7F7F4",
     "Yellow ochre": "#C9962E", "Red ochre": "#9E3B26", "Green earth": "#7C8A63",
     "Raw umber": "#5E4A33", "Burnt umber": "#6B3D24",
     "Bone black": "#1E1C1B", "Ivory black": "#1B1A19", "Carbon black": "#232323", "Sumi ink": "#1F1F1F",
@@ -162,7 +164,8 @@ def text_on(rgb):
 
 
 # --- HTML -------------------------------------------------------------------------
-NAV = [("index.html", "Gallery"), ("colors.html", "Average colour"), ("pigments.html", "Pigments")]
+NAV = [("index.html", "Gallery"), ("colors.html", "Average colour"), ("pigments.html", "Pigments"),
+       ("mixing.html", "Mixing")]
 
 SHELL = """<!doctype html>
 <html lang="en">
@@ -203,7 +206,7 @@ SHELL = """<!doctype html>
   <h1>{h1}</h1>
   <p>{intro}</p>
 </header>
-<main>
+{aside}<main>
 {cards}
 </main>
 <footer>{footer}</footer>
@@ -264,7 +267,7 @@ def build_colors(items):
         intro=("One colour per painting: the mean of every pixel of the painted surface, averaged in "
                "linear light (what the painting looks like blurred into a single tone). Frames, scan "
                "margins and museum surroundings are excluded."),
-        cards="\n".join(cards), extra_css=COLORS_CSS,
+        cards="\n".join(cards), extra_css=COLORS_CSS, aside="",
         footer=("Computed from 500px Wikimedia Commons reproductions; photography and colour "
                 "calibration differ between sources, so treat values as approximate. Data: colors.csv."))
     (ROOT / "colors.html").write_text(page, encoding="utf-8")
@@ -293,7 +296,7 @@ def build_pigments(items):
                "dashed swatches are likely, based on the artist's known palette, the period and the colours "
                "visible in the painting."
                '<span class="legend"><span><i></i>Documented</span><span class="L"><i></i>Likely</span></span>'),
-        cards="\n".join(cards), extra_css=PIGMENTS_CSS,
+        cards="\n".join(cards), extra_css=PIGMENTS_CSS, aside="",
         footer=("Swatches show each pigment's approximate pure colour, not how it appears in the painting. "
                 "Compiled from general knowledge of the conservation literature, not from per-pigment "
                 "citations; verify before quoting. Data: pigments.csv."))
@@ -304,6 +307,169 @@ def build_pigments(items):
         w.writerows(rows)
 
 
+MIXING_CSS = """
+  main { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+  .howto { max-width:1280px; margin:0 auto 28px; padding:0 16px; }
+  .howto details { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:14px 18px; }
+  .howto summary { cursor:pointer; font-size:1.05rem; }
+  .howto ul { margin:12px 0 4px; padding-left:20px; font-family:system-ui,sans-serif; font-size:.9rem;
+              display:grid; gap:6px; max-width:80ch; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; height:120px; position:relative; }
+  .pair div { display:flex; flex-direction:column; justify-content:flex-end; padding:8px 10px;
+              font-family:ui-monospace,Consolas,monospace; font-size:.75rem; line-height:1.3; }
+  .pair small { font-family:system-ui,sans-serif; opacity:.85; }
+  .de { position:absolute; top:8px; right:8px; background:#000a; color:#fff; border-radius:10px;
+        padding:2px 8px; font:600 .7rem system-ui,sans-serif; }
+  .bar { display:flex; height:12px; margin:12px 14px 0; border-radius:3px; overflow:hidden;
+         box-shadow:inset 0 0 0 1px #0002; }
+  .bar span { min-width:3px; }
+  .recipe { width:calc(100% - 28px); margin:10px 14px 0; border-collapse:collapse;
+            font-family:system-ui,sans-serif; font-size:.82rem; }
+  .recipe td { padding:5px 0; border-top:1px solid var(--line); vertical-align:top; }
+  .recipe td.n { text-align:right; white-space:nowrap; padding-left:8px; font-variant-numeric:tabular-nums; }
+  .recipe td.pc { color:var(--muted); width:3.6em; }
+  .recipe i { display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:-1px;
+              margin-right:7px; box-shadow:inset 0 0 0 1px #0003; }
+  .recipe em { display:block; color:var(--muted); font-style:normal; font-size:.75rem; margin-left:19px; }
+  .recipe th { text-align:left; font-weight:600; font-size:.72rem; text-transform:uppercase;
+               letter-spacing:.04em; color:var(--muted); padding:8px 0 4px; }
+  .steps { margin:12px 14px 0; padding-left:20px; font-family:system-ui,sans-serif; font-size:.84rem;
+           display:grid; gap:5px; }
+  .fix { margin:10px 14px 16px; font-family:system-ui,sans-serif; font-size:.78rem; color:var(--muted); }
+  .fix b { color:var(--ink); font-weight:600; }
+"""
+
+MIXING_HOWTO = """<section class="howto"><details open>
+  <summary>How to use these recipes</summary>
+  <ul>
+    <li><b>Parts are by volume</b>: equal-sized dabs taken with a palette knife, or equal lengths squeezed from the tube. Scale the whole recipe down for a test batch.</li>
+    <li><b>Start with the largest share and add the rest in the order listed.</b> Always add the darker or stronger paint into the lighter one, a little at a time. You can always add more, but undoing an overshoot can take a whole pile of white.</li>
+    <li><b>Pale colours come in two steps</b>: premix a small colour base, then work it into white bit by bit. The amounts of tint are too small to measure directly; the ratio tells you roughly where you will end up.</li>
+    <li><b>Strong pigments</b> (Prussian blue, blacks, cadmiums, chrome yellow, alizarin) take over quickly: add them a speck at a time. Weak ones (smalt, green earth, zinc white) need more than you expect.</li>
+    <li><b>Historical pigments</b>: "today:" names a modern paint to buy where the original is toxic, discontinued or rare. Modern substitutes such as phthalo green, cadmiums and quinacridones are often stronger than what they replace, so start with about half the stated amount.</li>
+    <li><b>Mix thoroughly, then judge</b> a flat dab next to the target in daylight. Acrylics dry darker and oils shift slightly, so check a dried swatch before mixing a large batch. Your screen also shifts the target swatch: treat it as the direction to aim for, not a spec.</li>
+    <li><b>How it is computed</b>: each recipe uses only that painting's pigments (gold and silver leaf excluded). It is fitted with a simplified Kubelka&ndash;Munk model of how pigments absorb and scatter light, using approximate pigment colours and tinting strengths, and limited to four paints. &Delta;E (CIEDE2000) is the predicted gap between the mix and the painting: under 1 is invisible, under 2 is visible only side by side. Real tubes vary by brand, so these are starting points, not formulas.</li>
+  </ul>
+</details></section>
+"""
+
+PROPER = ("Naples", "Prussian", "Indian")
+
+
+def lc(name):
+    """Pigment name for use mid-sentence."""
+    return name if name.startswith(PROPER) else name[0].lower() + name[1:]
+
+
+def parts_word(n):
+    n = f"{n:g}"
+    return f"{n} part" if n == "1" else f"{n} parts"
+
+
+def de_label(de):
+    word = "a match" if de < 1 else "very close" if de < 2 else "close" if de < 4 else "rough"
+    return f"ΔE {de:.1f} · {word}"
+
+
+def mixing_steps(sol):
+    names, rec = sol["pigments"], sol["recipe"]
+    strong = lambda n: mixing.STRENGTH[n] >= mixing.STRONG
+    steps = []
+    if rec["kind"] == "single":
+        parts = rec["parts"]
+        if len(names) == 1:
+            return [f"Use {lc(names[0])} straight from the tube; no mixing needed.",
+                    "Compare a dab with the swatch in daylight."]
+        steps.append(f"Start with {parts_word(parts[0])} of {lc(names[0])}.")
+        for n, p in zip(names[1:], parts[1:]):
+            if strong(n):
+                steps.append(f"Work in {parts_word(p)} of {lc(n)} a little at a time: it is strong and "
+                             f"quickly takes over.")
+            else:
+                steps.append(f"Work in {parts_word(p)} of {lc(n)}, mixing fully before you judge.")
+    else:
+        white, base, bp = names[0], names[1:], rec["base_parts"]
+        ratio = rec["white_ratio"]
+        if len(base) == 1:
+            steps.append(f"Take a small dab of {lc(base[0])}: on its own it is the whole tint.")
+        else:
+            order = " : ".join(f"{p} {lc(n)}" for n, p in zip(base, bp))
+            steps.append(f"Premix a small colour base of {order}. Start from {lc(base[0])} and add the "
+                         f"others to it.")
+        if ratio >= 20:
+            steps.append(f"Lay out a generous pile of {lc(white)} and add the base a speck at a time. The "
+                         f"finished mix is about 1 part base to {ratio:g} parts white, so you will use only "
+                         f"a little of the base.")
+        else:
+            steps.append(f"Combine about {parts_word(ratio)} {lc(white)} with 1 part base. Add whichever is "
+                         f"darker to the other in steps.")
+    steps.append("Compare a dab with the swatch in daylight, then correct it using the hints below.")
+    return steps
+
+
+def build_mixing(items):
+    cards, rows = [], []
+    e = html.escape
+    for it in items:
+        sol = mixing.Palette(PALETTES[it["title"]], PIGMENTS).solve(it["avg_hex"])
+        target, mixhex = it["avg_hex"], sol["mix_hex"]
+        trgb, mrgb = mixing.hex_rgb(target), mixing.hex_rgb(mixhex)
+        names, fr, rec = sol["pigments"], sol["fractions"], sol["recipe"]
+        bar = "".join(f'<span style="flex:{f:.4f};background:{PIGMENTS[n]}" title="{e(n)} {f:.1%}"></span>'
+                      for n, f in zip(names, fr))
+
+        def row(n, amount, f):
+            sub = mixing.SUBSTITUTE.get(n, "")
+            if sub:
+                sub = f"<em>{e(sub)}</em>" if sub.startswith("not in") else f"<em>today: {e(sub)}</em>"
+            pct = f"{f:.1%}" if f >= 0.001 else "&lt;0.1%"
+            return (f'<tr><td><i style="background:{PIGMENTS[n]}"></i>{e(n)}{sub}</td>'
+                    f'<td class="n">{amount}</td><td class="n pc">{pct}</td></tr>')
+
+        if rec["kind"] == "single":
+            body = "".join(row(n, parts_word(p), f) for n, p, f in zip(names, rec["parts"], fr))
+            recipe_txt = " : ".join(f"{p} {n}" for n, p in zip(names, rec["parts"]))
+        else:
+            body = ('<tr><th colspan="3">Colour base</th></tr>'
+                    + "".join(row(n, parts_word(p), f)
+                              for n, p, f in zip(names[1:], rec["base_parts"], fr[1:]))
+                    + '<tr><th colspan="3">Then, for each part of base</th></tr>'
+                    + row(names[0], parts_word(rec["white_ratio"]), fr[0]))
+            recipe_txt = (f"{rec['white_ratio']:g} {names[0]} : 1 base ("
+                          + " : ".join(f"{p} {n}" for n, p in zip(names[1:], rec["base_parts"])) + ")")
+        steps = "".join(f"<li>{e(s)}</li>" for s in mixing_steps(sol))
+        hints = " · ".join(f"<b>{e(k.capitalize())}?</b> Add more {e(lc(v))}" for k, v in sol["hints"].items())
+        cards.append(
+            f'  <article class="card">\n'
+            f'    <div class="pair">'
+            f'<div style="background:{target};color:{text_on(trgb)}"><small>Painting</small>{target}</div>'
+            f'<div style="background:{mixhex};color:{text_on(mrgb)}"><small>Predicted mix</small>{mixhex}</div>'
+            f'<span class="de">{de_label(sol["delta_e"])}</span></div>\n'
+            f'    {meta_html(it)}</div>\n'
+            f'    <div class="bar">{bar}</div>\n'
+            f'    <table class="recipe">{body}</table>\n'
+            f'    <ol class="steps">{steps}</ol>\n'
+            f'    <p class="fix">{hints}</p>\n  </article>')
+        rows.append([it["title"], it["artist"], target, mixhex, f'{sol["delta_e"]:.1f}', recipe_txt,
+                     "; ".join(f"{n} {f:.2%}" for n, f in zip(names, fr))])
+        print(f'  mix  dE {sol["delta_e"]:4.1f}  {it["title"]}: {recipe_txt}')
+
+    page = SHELL.format(
+        title="Mixing the Average Colours", nav=nav_html("mixing.html"),
+        h1="Mixing each average colour",
+        intro=("A starting recipe for mixing each painting's average colour from that painter's own "
+               "pigments: the proportions, the order to mix in, and what to adjust if the result is off."),
+        cards="\n".join(cards), extra_css=MIXING_CSS, aside=MIXING_HOWTO,
+        footer=("Model-based estimates from approximate pigment swatches and tinting strengths (see "
+                "mixing.py), not measured recipes. Data: mixing.csv."))
+    (ROOT / "mixing.html").write_text(page, encoding="utf-8")
+    with open(ROOT / "mixing.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["title", "artist", "target_hex", "predicted_mix_hex", "delta_e2000", "recipe",
+                    "volume_fractions"])
+        w.writerows(rows)
+
+
 def main():
     items = json.loads((ROOT / "gallery.json").read_text(encoding="utf-8"))
     missing = [it["title"] for it in items if it["title"] not in PALETTES]
@@ -311,6 +477,7 @@ def main():
         raise SystemExit(f"No palette defined for: {missing}")
     build_colors(items)
     build_pigments(items)
+    build_mixing(items)
     for it in items:
         print(f'{it["avg_hex"]}  {it["title"]}')
 

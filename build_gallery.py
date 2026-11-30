@@ -225,7 +225,7 @@ PAGE = """<!doctype html>
 </head>
 <body>
 <header>
-  <nav><a href="index.html" aria-current="page">Gallery</a><a href="colors.html">Average colour</a><a href="pigments.html">Pigments</a></nav>
+  <nav><a href="index.html" aria-current="page">Gallery</a><a href="colors.html">Average colour</a><a href="pigments.html">Pigments</a><a href="mixing.html">Mixing</a></nav>
   <h1>Public Domain Masterpieces</h1>
   <p>{count} paintings · images from Wikimedia Commons, all public domain · select a link for the full-resolution file</p>
 </header>

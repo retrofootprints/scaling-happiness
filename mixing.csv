@@ -1,0 +1,24 @@
+title,artist,target_hex,predicted_mix_hex,delta_e2000,recipe,volume_fractions
+Mona Lisa,Leonardo da Vinci,#6A5D3C,#6B5D3C,0.6,15 Yellow ochre : 11 Verdigris / copper green : 11 Lead white : 6 Vermilion,Yellow ochre 34.88%; Verdigris / copper green 25.58%; Lead white 25.58%; Vermilion 13.95%
+The Birth of Venus,Sandro Botticelli,#AD9F80,#AA9D82,1.4,1 Lead white : 1 base (54 Green earth : 1 Vermilion),Lead white 50.00%; Green earth 49.09%; Vermilion 0.91%
+The Creation of Adam,Michelangelo,#B1A38C,#B1A38B,0.6,27 Lime white : 1 base (46 Raw umber : 1 Carbon black),Lime white 96.43%; Raw umber 3.50%; Carbon black 0.08%
+The Garden of Earthly Delights,Hieronymus Bosch,#868162,#868162,0.1,1.6 Lead white : 1 base (15 Lead-tin yellow : 7 Verdigris / copper green : 3 Vermilion),Lead white 61.54%; Lead-tin yellow 23.08%; Verdigris / copper green 10.77%; Vermilion 4.62%
+Girl with a Pearl Earring,Johannes Vermeer,#685D4E,#665D4C,1.5,3 Lead white : 1 base (16 Raw umber : 1 Carbon black),Lead white 75.00%; Raw umber 23.53%; Carbon black 1.47%
+The Night Watch,Rembrandt,#49361B,#4B3C29,3.8,6 Yellow ochre : 4 Red ochre : 1 Bone black,Yellow ochre 54.55%; Red ochre 36.36%; Bone black 9.09%
+Las Meninas,Diego Velázquez,#3B2D1E,#3A2F27,3.3,5 Red ochre : 1 Carbon black,Red ochre 83.33%; Carbon black 16.67%
+The Great Wave off Kanagawa,Katsushika Hokusai,#D3CFC0,#CECEC0,1.7,130 Titanium white : 1 base (7 Yellow ochre : 1 Sumi ink),Titanium white 99.24%; Yellow ochre 0.67%; Sumi ink 0.10%
+Wanderer above the Sea of Fog,Caspar David Friedrich,#929094,#929193,1.4,42 Lead white : 1 base (4 Red ochre : 1 Prussian blue),Lead white 97.67%; Red ochre 1.86%; Prussian blue 0.47%
+The Third of May 1808,Francisco Goya,#5A4834,#5E4A33,1.5,1 Raw umber,Raw umber 100.00%
+Liberty Leading the People,Eugène Delacroix,#797678,#7A7677,0.6,42 Lead white : 1 base (11 Bone black : 3 Red lake),Lead white 97.67%; Bone black 1.83%; Red lake 0.50%
+The Fighting Temeraire,J. M. W. Turner,#8D816E,#8D816E,0.2,25 Lead white : 1 base (8 Vermilion : 7 Chrome yellow : 6 Bone black),Lead white 96.15%; Vermilion 1.47%; Chrome yellow 1.28%; Bone black 1.10%
+The Starry Night,Vincent van Gogh,#5C6C7D,#5E6B7B,1.0,38 Zinc white : 1 base (12 Prussian blue : 11 Chrome yellow),Zinc white 97.44%; Prussian blue 1.34%; Chrome yellow 1.23%
+Sunflowers,Vincent van Gogh,#C0B25A,#C0B25A,0.1,11 Lead white : 1 base (9 Chrome yellow : 1 Synthetic ultramarine : 1 Vermilion),Lead white 91.67%; Chrome yellow 6.82%; Synthetic ultramarine 0.76%; Vermilion 0.76%
+Water Lilies,Claude Monet,#608190,#5D808F,0.8,17 Lead white : 4 Emerald green : 1 Madder lake,Lead white 77.27%; Emerald green 18.18%; Madder lake 4.55%
+"Impression, Sunrise",Claude Monet,#717164,#727062,1.1,5.2 Lead white : 1 base (1 Viridian : 1 Vermilion),Lead white 83.87%; Viridian 8.06%; Vermilion 8.06%
+A Sunday Afternoon on the Island of La Grande Jatte,Georges Seurat,#878575,#888575,0.3,14 Zinc white : 1 base (5 Emerald green : 4 Vermilion),Zinc white 93.33%; Emerald green 3.70%; Vermilion 2.96%
+Bal du moulin de la Galette,Pierre-Auguste Renoir,#696A5E,#67695E,0.8,53 Naples yellow : 5 Synthetic ultramarine : 2 Vermilion,Naples yellow 88.33%; Synthetic ultramarine 8.33%; Vermilion 3.33%
+The Card Players,Paul Cézanne,#614A2D,#614A2E,0.2,13 Yellow ochre : 8 Red ochre : 3 Synthetic ultramarine,Yellow ochre 54.17%; Red ochre 33.33%; Synthetic ultramarine 12.50%
+The Kiss,Gustav Klimt,#9B8B56,#9B8B56,0.2,11 Lead white : 1 base (30 Cadmium yellow : 7 Vermilion : 4 Ivory black),Lead white 91.67%; Cadmium yellow 6.10%; Vermilion 1.42%; Ivory black 0.81%
+The Scream,Edvard Munch,#816252,#816252,0.2,7.3 Zinc white : 1 base (15 Vermilion : 8 Synthetic ultramarine : 4 Cadmium yellow),Zinc white 87.95%; Vermilion 6.69%; Synthetic ultramarine 3.57%; Cadmium yellow 1.78%
+Broadway Boogie Woogie,Piet Mondrian,#E0D8C1,#E0D8C1,0.1,230 Lead white : 1 base (14 Cadmium yellow : 11 Cobalt blue : 6 Cadmium red),Lead white 99.57%; Cadmium yellow 0.20%; Cobalt blue 0.15%; Cadmium red 0.08%
+Composition VIII,Wassily Kandinsky,#CEC6BE,#CDC6BE,0.2,150 Lead white : 1 base (8 Viridian : 5 Cadmium red),Lead white 99.34%; Viridian 0.41%; Cadmium red 0.25%
